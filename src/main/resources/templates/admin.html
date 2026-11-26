@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Admin Dashboard</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #f2f2f2;
+}
+
+/* BACKGROUND */
+body{
+    background:
+    url('C:\Users\karri\Downloads\admin.jpeg')
+    no-repeat center/cover;
+
+    min-height:100vh;
+    color:white;
+}
+
+.container {
+    width: 750px;
+    margin: auto;
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+input, button {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+}
+
+button {
+    background: #6a11cb;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+/* CARD STYLE */
+.card {
+    background: #eee;
+    padding: 10px;
+    margin-top: 10px;
+    border-radius: 6px;
+}
+
+/* TABLE STYLE */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+th, td {
+    border: 1px solid #ccc;
+    padding: 8px;
+    text-align: center;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>🗳️ Admin Panel - Create Election</h2>
+
+<!-- CREATE ELECTION -->
+<form action="/admin/election" method="post">
+
+    <input name="title" placeholder="Election Title" required>
+
+    <input type="date" name="startDate" required>
+
+    <input type="date" name="endDate" required>
+
+    <button type="submit">Create Election</button>
+
+</form>
+
+<hr>
+
+<!-- ================= CARD VIEW ================= -->
+<h2>📋 Elections (Card View)</h2>
+
+<div th:each="e : ${list}" class="card">
+
+    <p><b>Title:</b> <span th:text="${e.title}"></span></p>
+    <p><b>Start:</b> <span th:text="${e.startDate}"></span></p>
+    <p><b>End:</b> <span th:text="${e.endDate}"></span></p>
+    <p><b>Status:</b> <span th:text="${e.status}"></span></p>
+
+</div>
+
+<hr>
+
+<!-- ================= TABLE VIEW ================= -->
+<h2>📊 Elections (Table View)</h2>
+
+<table>
+
+<tr>
+  <th>Title</th>
+  <th>Start</th>
+  <th>End</th>
+  <th>Status</th>
+</tr>
+
+<tr th:each="e : ${list}">
+  <td th:text="${e.title}"></td>
+  <td th:text="${e.startDate}"></td>
+  <td th:text="${e.endDate}"></td>
+  <td th:text="${e.status}"></td>
+</tr>
+
+</table>
+
+</div>
+
+</body>
+</html>

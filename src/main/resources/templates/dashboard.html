@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Online Voting System</title>
+
+    <style>
+
+        body{
+            margin:0;
+            font-family:Arial;
+            background:#f5f5f5;
+        }
+
+        .navbar{
+            background:#1e3a8a;
+            padding:15px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+        }
+
+        .logo{
+            color:white;
+            font-size:24px;
+            font-weight:bold;
+        }
+
+        .menu a{
+            color:white;
+            text-decoration:none;
+            margin-left:20px;
+            font-size:18px;
+            font-weight:bold;
+        }
+
+        .menu a:hover{
+            color:yellow;
+        }
+
+        .container{
+            text-align:center;
+            margin-top:100px;
+        }
+
+        .container h1{
+            color:#1e3a8a;
+            font-size:45px;
+        }
+
+        .container p{
+            font-size:22px;
+            color:gray;
+        }
+
+        .cards{
+            display:flex;
+            justify-content:center;
+            gap:30px;
+            margin-top:50px;
+            flex-wrap:wrap;
+        }
+
+        .card{
+            width:220px;
+            background:white;
+            padding:30px;
+            border-radius:12px;
+            box-shadow:0px 0px 10px lightgray;
+        }
+
+        .card h2{
+            color:#2563eb;
+        }
+
+        .btn{
+            margin-top:15px;
+            padding:10px 20px;
+            border:none;
+            border-radius:5px;
+            background:#2563eb;
+            color:white;
+            cursor:pointer;
+        }
+
+        .btn:hover{
+            background:#1d4ed8;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="navbar">
+
+    <div class="logo">
+        Online Voting System
+    </div>
+
+    <div class="menu">
+
+        <a href="/dashboard">Home</a>
+
+        <a href="/admin">Admin</a>
+
+        <a href="/candidates">Candidate List</a>
+
+        <a href="/vote">Voting</a>
+
+        <a href="/results">Vote Result</a>
+
+        <a href="/logout">Logout</a>
+
+    </div>
+
+</div>
+
+<div class="container">
+
+    <h1>Welcome to Online Voting System</h1>
+
+    <p>Secure Digital Voting Platform</p>
+
+    <div class="cards">
+
+        <div class="card">
+
+            <h2>Admin</h2>
+
+            <p>Create and manage elections</p>
+
+            <a href="/admin">
+                <button class="btn">Open</button>
+            </a>
+
+        </div>
+
+        <div class="card">
+
+            <h2>Candidate List</h2>
+
+            <p>View all candidates</p>
+
+            <a href="/candidates">
+                <button class="btn">View</button>
+            </a>
+
+        </div>
+
+        <div class="card">
+
+            <h2>Voting</h2>
+
+            <p>Cast your secure vote</p>
+
+            <a href="/vote">
+                <button class="btn">Vote Now</button>
+            </a>
+
+        </div>
+
+        <div class="card">
+
+            <h2>Vote Result</h2>
+
+            <p>Check election results</p>
+
+            <a href="/results">
+                <button class="btn">Results</button>
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

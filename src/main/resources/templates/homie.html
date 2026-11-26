@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Student Election System</title>
+
+<style>
+
+/* ===== GLOBAL ===== */
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI', Arial, sans-serif;
+}
+
+/* ===== BACKGROUND ===== */
+body{
+    background:
+    url('https://images.unsplash.com/photo-1607237138185-eedd9c632b0b?auto=format&fit=crop&w=1600&q=80')
+    no-repeat center/cover;
+
+    min-height:100vh;
+    color:white;
+}
+
+/* ===== OVERLAY ===== */
+body::before{
+    content:"";
+    position:fixed;
+    width:100%;
+    height:100%;
+    top:0;
+    left:0;
+    background:rgba(0,0,0,0.65);
+    z-index:0;
+}
+
+/* ===== KEEP ABOVE ===== */
+header,
+.container,
+.section,
+footer{
+    position:relative;
+    z-index:1;
+}
+
+/* ===== HEADER ===== */
+header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:20px 50px;
+    background:rgba(0,0,0,0.6);
+}
+
+header h1{
+    color:#ffd700;
+}
+
+/* ===== NAV BUTTONS ===== */
+.top-buttons{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+.top-buttons a{
+    padding:10px 18px;
+    border-radius:25px;
+    text-decoration:none;
+    color:white;
+    font-weight:bold;
+    background:#9b59b6;
+    cursor:pointer;
+}
+
+.logout-btn{
+    background:#e74c3c;
+}
+
+/* ===== HOME ===== */
+.container{
+    display:flex;
+    padding:40px;
+    gap:30px;
+}
+
+.left{
+    width:60%;
+}
+
+.right{
+    width:40%;
+    text-align:center;
+}
+
+.info-text{
+    font-size:18px;
+    line-height:1.6;
+    margin-bottom:25px;
+}
+
+/* ===== GRID ===== */
+.grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:20px;
+}
+
+.home-card{
+    background:rgba(0,0,0,0.7);
+    padding:25px;
+    border-radius:12px;
+    text-align:center;
+}
+
+/* ===== BUTTON ===== */
+button{
+    width:100%;
+    padding:12px;
+    background:#9b59b6;
+    color:white;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+    margin-top:10px;
+    font-size:16px;
+}
+
+/* ===== GRAPH ===== */
+.bars{
+    display:flex;
+    justify-content:center;
+    align-items:flex-end;
+    gap:25px;
+    height:250px;
+    margin-top:30px;
+}
+
+.bar{
+    width:55px;
+    border-radius:8px;
+    position:relative;
+    animation:grow 1.5s ease;
+}
+
+.bar1{height:150px;background:#3498db;}
+.bar2{height:220px;background:#e74c3c;}
+.bar3{height:120px;background:#f1c40f;}
+.bar4{height:180px;background:#2ecc71;}
+
+@keyframes grow{
+    from{height:0;}
+}
+
+.bar span{
+    position:absolute;
+    top:-25px;
+    left:10px;
+}
+
+/* ===== SECTION ===== */
+.section{
+    display:none;
+    padding:20px;
+}
+
+.active{
+    display:block;
+}
+
+/* ===== CARD ===== */
+.card{
+    background:white;
+    color:black;
+    padding:25px;
+    border-radius:10px;
+    max-width:1000px;
+    margin:auto;
+}
+
+/* ===== INPUT ===== */
+input,
+select{
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+}
+
+/* ===== TABLE ===== */
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:15px;
+    background:white;
+    color:black;
+}
+
+th, td{
+    border:1px solid #9b59b6;
+    padding:10px;
+    text-align:center;
+}
+
+th{
+    background:#9b59b6;
+    color:white;
+}
+
+/* ===== FOOTER ===== */
+footer{
+    text-align:center;
+    padding:10px;
+    color:#ccc;
+}
+
+.section{
+    display:none;
+    padding:20px;
+}
+
+.section.active{
+    display:block;
+}
+
+
+.admin-block{
+    display:none;
+}
+
+.admin-block.active{
+    display:block;
+}
+</style>
+
+<script>
+
+let formData = {};
+
+/* ===== NAVIGATION ===== */
+function showSection(id){
+
+    document.querySelectorAll(".section")
+    .forEach(s => s.classList.remove("active"));
+
+    document.getElementById(id).classList.add("active");
+}
+
+/* ===== FORM ===== */
+function goToQuiz(){
+
+    formData = {
+
+        firstName:firstName.value,
+        lastName:lastName.value,
+        electionSymbol:electionSymbol.value
+    };
+
+    showSection("quiz");
+}
+
+/* ===== QUIZ ===== */
+function checkResult(){
+
+    let correct = 0;
+
+    if(document.querySelector('input[name="q1"]:checked')?.value==="b") correct++;
+    if(document.querySelector('input[name="q2"]:checked')?.value==="b") correct++;
+    if(document.querySelector('input[name="q3"]:checked')?.value==="b") correct++;
+    if(document.querySelector('input[name="q4"]:checked')?.value==="c") correct++;
+    if(document.querySelector('input[name="q5"]:checked')?.value==="c") correct++;
+    if(document.querySelector('input[name="q6"]:checked')?.value==="c") correct++;
+
+    if(correct >= 5){
+
+        fetch("/candidates/save", {
+
+            method:"POST",
+
+            headers:{
+                "Content-Type":"application/x-www-form-urlencoded"
+            },
+
+            body:
+                "firstName=" + formData.firstName +
+                "&lastName=" + formData.lastName +
+                "&electionSymbol=" + formData.electionSymbol
+        })
+
+        .then(res => res.text())
+
+        .then(msg => {
+
+            alert(msg);
+
+            showSection("candidates");
+
+            loadCandidates();
+        });
+
+    } else {
+
+        alert("❌ Not Eligible");
+    }
+}
+
+/* ===== LOAD CANDIDATES ===== */
+function loadCandidates(){
+
+    fetch("/candidates/selected")
+
+    .then(res => res.json())
+
+    .then(data => {
+
+        /* ===== CANDIDATE TABLE ===== */
+
+        let html = `
+        <table>
+        <tr>
+            <th>Name</th>
+            <th>Symbol</th>
+            <th>Votes</th>
+            <th>Action</th>
+        </tr>
+        `;
+
+        data.forEach(c => {
+
+            html += `
+            <tr>
+                <td>${c.firstName} ${c.lastName}</td>
+                <td>${c.electionSymbol}</td>
+                <td>${c.votes}</td>
+
+                <td>
+                    <button onclick="vote(${c.id})">
+                        Vote
+                    </button>
+                </td>
+            </tr>
+            `;
+        });
+
+        html += `</table>`;
+
+        document.getElementById("candidateList").innerHTML = html;
+
+        /* ===== RESULT SECTION ===== */
+
+        let winner = data[0];
+
+        data.forEach(c => {
+
+            if(c.votes > winner.votes){
+
+                winner = c;
+            }
+        });
+
+        let resultHtml = `
+        <div style="
+            text-align:center;
+            padding:40px;
+            background:#f4f4f4;
+            border-radius:15px;
+        ">
+
+            <h1 style="color:#9b59b6;">
+                🏆 Election Winner
+            </h1>
+
+            <br>
+
+            <h2>
+                ${winner.firstName} ${winner.lastName}
+            </h2>
+
+            <br>
+
+            <h3>
+                Symbol : ${winner.electionSymbol}
+            </h3>
+
+            <br>
+
+            <h2 style="color:green;">
+                Total Votes : ${winner.votes}
+            </h2>
+
+        </div>
+        `;
+
+        document.getElementById("resultList").innerHTML = resultHtml;
+    });
+}
+
+/* ===== ADMIN LOGIN ===== */
+function adminLogin(){
+
+    let username = document.getElementById("adminUsername").value;
+    let password = document.getElementById("adminPassword").value;
+
+    if(username === "admin" && password === "admin123"){
+
+        alert("Login Successful");
+
+        document.getElementById("adminLoginSection")
+        .classList.remove("active");
+
+        document.getElementById("adminDashboard")
+        .classList.add("active");
+
+        loadAdminData();
+
+    } else {
+        alert("Invalid Credentials");
+    }
+}
+/* ===== CREATE ELECTION ===== */
+function createElection(){
+
+    let name =
+    document.getElementById("electionName").value;
+
+    let date =
+    document.getElementById("electionDate").value;
+
+    if(name === "" || date === ""){
+
+        alert("Enter Election Details");
+
+        return;
+    }
+
+    let html = `
+    <table>
+    <tr>
+        <th>Election Name</th>
+        <th>Date</th>
+        <th>Status</th>
+    </tr>
+
+    <tr>
+        <td>${name}</td>
+        <td>${date}</td>
+        <td>Active</td>
+    </tr>
+    </table>
+    `;
+
+    document.getElementById("electionList").innerHTML = html;
+
+    alert("✅ Election Created Successfully");
+}
+
+/* ===== ADMIN DATA ===== */
+function loadAdminData(){
+
+    fetch("/candidates/selected")
+
+    .then(res => res.json())
+
+    .then(data => {
+
+        let html = `
+        <table>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Symbol</th>
+            <th>Votes</th>
+        </tr>
+        `;
+
+        data.forEach(c => {
+
+            html += `
+            <tr>
+                <td>${c.id}</td>
+                <td>${c.firstName} ${c.lastName}</td>
+                <td>${c.electionSymbol}</td>
+                <td>${c.votes}</td>
+            </tr>
+            `;
+        });
+
+        html += `</table>`;
+
+        document.getElementById("adminCandidateList").innerHTML = html;
+    });
+
+    fetch("/voters/all")
+
+    .then(res => res.json())
+
+    .then(data => {
+
+        let html = `
+        <table>
+        <tr>
+            <th>ID</th>
+            <th>Voter Name</th>
+            <th>University ID</th>
+            <th>Candidate ID</th>
+        </tr>
+        `;
+
+        data.forEach(v => {
+
+            html += `
+            <tr>
+                <td>${v.id}</td>
+                <td>${v.name}</td>
+                <td>${v.universityId}</td>
+                <td>${v.candidateId}</td>
+            </tr>
+            `;
+        });
+
+        html += `</table>`;
+
+        document.getElementById("adminVoterList").innerHTML = html;
+    });
+}
+
+/* ===== VOTE ===== */
+function vote(id){
+
+    let voterName = prompt("Enter Your Name");
+
+    let voterId = prompt("Enter University ID");
+
+    fetch("/candidates/vote",{
+
+        method:"POST",
+
+        headers:{
+            "Content-Type":"application/x-www-form-urlencoded"
+        },
+
+        body:
+        "name=" + voterName +
+        "&universityId=" + voterId +
+        "&candidateId=" + id
+    })
+
+    .then(res => res.text())
+
+    .then(msg => {
+
+        alert(msg);
+
+        loadCandidates();
+    });
+}
+
+/* ===== HOME LOAD ===== */
+
+
+/* ===== NAVIGATION (ONLY ONE FUNCTION) ===== */
+function showSection(id){
+
+    document.querySelectorAll(".section")
+    .forEach(sec => sec.classList.remove("active"));
+
+    document.getElementById(id).classList.add("active");
+}
+
+/* ===== DEFAULT PAGE ===== */
+window.onload = function(){
+    showSection("home");
+};
+
+/* ===== LOGOUT FIX ===== */
+function logout(event){
+    if(event) event.preventDefault();
+
+    showSection("home");
+
+    window.scrollTo(0,0);
+}
+
+
+
+</script>
+
+</head>
+
+<body>
+
+<header>
+
+<h1>KL University Student President Elections</h1>
+
+<div class="top-buttons">
+
+<a href="#" onclick="showSection('home')">Home</a>
+
+<a href="#" onclick="showSection('admin')">
+Admin
+</a>
+
+<a href="#" onclick="showSection('form')">Nomination</a>
+
+<a href="#" onclick="showSection('candidates'); loadCandidates();">
+Candidates
+</a>
+
+<a href="#" onclick="showSection('voting'); loadCandidates();">
+Voting
+</a>
+
+<a href="#" onclick="showSection('results'); loadCandidates();">
+Results
+</a>
+<a class="logout-btn" href="#" onclick="logout(event)">Logout</a>
+
+</div>
+
+</header>
+
+<!-- HOME -->
+<div id="home" class="section">
+
+<div class="container">
+
+<div class="left">
+
+<h2>Digital Online Voting System</h2>
+
+<h3 style="color:#ffd700;">
+Welcome to KL University Voting Portal
+</h3>
+
+<div class="info-text">
+This platform enables KL University students
+to vote securely and easily.
+It ensures transparency, privacy,
+and fast result processing.
+</div>
+
+<div class="grid">
+
+<div class="home-card">📅 Schedule<br>April 15–20</div>
+<div class="home-card">🕒 Time<br>9 AM–6 PM</div>
+<div class="home-card">📍 Mode<br>Online</div>
+<div class="home-card">🔒 Security<br>Encrypted</div>
+<div class="home-card">⚡ Results<br>Instant</div>
+<div class="home-card">🌐 Access<br>Anywhere</div>
+
+</div>
+
+</div>
+
+<div class="right">
+
+<h3>Sample Voting Results</h3>
+
+<div class="bars">
+
+<div class="bar bar1"><span>35%</span></div>
+<div class="bar bar2"><span>50%</span></div>
+<div class="bar bar3"><span>25%</span></div>
+<div class="bar bar4"><span>45%</span></div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- ADMIN -->
+<div id="admin" class="section">
+
+<div class="card">
+
+<h2>Admin Panel</h2>
+
+<!-- LOGIN -->
+<div id="adminLoginSection" class="admin-block active">
+
+<h3>Admin Login</h3>
+
+<input type="text" id="adminUsername" placeholder="Enter Admin Username">
+<input type="password" id="adminPassword" placeholder="Enter Admin Password">
+
+<button onclick="adminLogin()">Login</button>
+
+</div>
+
+<!-- DASHBOARD -->
+<div id="adminDashboard" class="admin-block">
+
+<h3>Create Election</h3>
+
+<input type="text" id="electionName" placeholder="Election Name">
+<input type="date" id="electionDate">
+
+<button onclick="createElection()">Create Election</button>
+
+<br><br>
+
+<h3>Created Election</h3>
+<div id="electionList"></div>
+
+<br>
+
+<h3>Total Candidates</h3>
+<div id="adminCandidateList"></div>
+
+<br>
+
+<h3>Total Voters</h3>
+<div id="adminVoterList"></div>
+
+<button onclick="loadAdminData()">Refresh Data</button>
+
+</div>
+
+</div>
+</div>
+
+<div id="adminDashboard" style="display:none;">
+
+<h3>Create Election</h3>
+
+<input type="text" id="electionName" placeholder="Election Name">
+
+<input type="date" id="electionDate">
+
+<button onclick="createElection()">
+Create Election
+</button>
+
+<br><br>
+
+<h3>Created Election</h3>
+
+<div id="electionList"></div>
+
+<br>
+
+<h3>Total Candidates</h3>
+
+<div id="adminCandidateList"></div>
+
+<br>
+
+<h3>Total Voters</h3>
+
+<div id="adminVoterList"></div>
+
+<button onclick="loadAdminData()">
+Refresh Data
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- FORM -->
+<div id="form" class="section">
+
+<div class="card">
+
+<h2>Nomination Form</h2>
+
+<input id="firstName" placeholder="First Name">
+
+<input id="lastName" placeholder="Last Name">
+
+<input id="electionSymbol" placeholder="Election Symbol">
+
+<button onclick="goToQuiz()">
+Next
+</button>
+
+</div>
+
+</div>
+
+<!-- QUIZ -->
+<div id="quiz" class="section">
+
+<div class="card">
+
+<h2>Eligibility Test</h2>
+
+<p>Leadership?</p>
+<input type="radio" name="q1" value="b"> Yes
+
+<p>Problem Solving?</p>
+<input type="radio" name="q2" value="b"> Yes
+
+<p>Communication?</p>
+<input type="radio" name="q3" value="b"> Yes
+
+<p>Priority?</p>
+<input type="radio" name="q4" value="c"> Students
+
+<p>Responsibility?</p>
+<input type="radio" name="q5" value="c"> Yes
+
+<p>Decision?</p>
+<input type="radio" name="q6" value="c"> Fair
+
+<button onclick="checkResult()">
+Submit
+</button>
+
+</div>
+
+</div>
+
+<!-- CANDIDATES -->
+<div id="candidates" class="section">
+
+<div class="card">
+
+<h2>Candidate List</h2>
+
+<div id="candidateList"></div>
+
+</div>
+
+</div>
+
+<!-- VOTING -->
+<!-- VOTING -->
+<div id="voting" class="section">
+
+<div class="card">
+
+<h2>Voting Panel</h2>
+
+<!-- LIVE VOTE INFO -->
+<p style="text-align:center;font-size:18px;color:green;">
+    📊 Live Vote Count Updates Below
+</p>
+
+<img src="/live.jpeg"
+style="width:200%; max-width:900px; display:block; margin:20px auto; border-radius:10px;">
+<div id="liveVotePanel"></div>
+
+
+</div>
+
+</div>
+
+</div>
+
+
+<!-- RESULTS -->
+<div id="results" class="section">
+
+<div class="card">
+
+<h2>Results</h2>
+
+<div id="resultList"></div>
+
+
+
+</div>
+
+</div>
+
+<footer>
+
+© 2026 KL University | Online Voting System
+
+</footer>
+
+</body>
+</html>

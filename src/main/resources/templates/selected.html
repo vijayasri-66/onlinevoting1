@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+<meta charset="UTF-8">
+<title>Selected Candidates</title>
+</head>
+
+<body>
+
+<h2>Selected Candidates</h2>
+
+<a href="/candidates">Back</a>
+
+<table border="1">
+
+<tr>
+    <th>First Name</th>
+    <th>Email</th>
+    <th>Department</th>
+    <th>Votes</th>
+</tr>
+
+<tr th:each="c : ${list}">
+
+    <td th:text="${c.firstName}"></td>
+
+    <td th:text="${c.email}"></td>
+
+    <td th:text="${c.department}"></td>
+
+    <td th:text="${c.votes}"></td>
+
+</tr>
+
+</table>
+
+</body>
+</html>

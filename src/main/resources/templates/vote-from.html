@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Online Voting System</title>
+
+<style>
+body {
+    font-family: Arial;
+    margin: 0;
+    background: #f3e6ff;
+}
+
+h1 {
+    text-align: center;
+    color: purple;
+    padding: 15px;
+}
+
+/* INFO BOX */
+.infoBox {
+    width: 80%;
+    margin: 15px auto;
+    padding: 15px;
+    background: white;
+    border-left: 6px solid purple;
+    border-radius: 8px;
+    text-align: center;
+}
+
+/* CONTAINER */
+.container {
+    width: 90%;
+    margin: auto;
+}
+
+/* TABLE */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+th, td {
+    border: 1px solid purple;
+    padding: 10px;
+    text-align: center;
+}
+
+th {
+    background: purple;
+    color: white;
+}
+
+/* BUTTON */
+button {
+    padding: 8px 12px;
+    background: purple;
+    color: white;
+    border: none;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+button:hover {
+    background: #5a00a0;
+}
+
+/* FORM */
+.formBox {
+    width: 50%;
+    margin: 20px auto;
+    padding: 20px;
+    border: 2px solid purple;
+    background: white;
+    border-radius: 10px;
+}
+
+input {
+    width: 100%;
+    padding: 8px;
+    margin: 8px 0;
+}
+
+/* BOTTOM BUTTON */
+.bottomBtn {
+    text-align: center;
+    margin: 30px 0;
+}
+</style>
+
+<script>
+
+let candidatesList = [];
+
+/* LOAD CANDIDATES */
+function loadCandidates() {
+
+    fetch("/candidates/selected")
+    .then(res => res.json())
+    .then(data => {
+
+        candidatesList = data;
+
+        let html = `
+        <table>
+        <tr>
+            <th>Name</th>
+            <th>Symbol</th>
+            <th>Votes</th>
+            <th>Action</th>
+        </tr>`;
+
+        data.forEach(c => {
+            html += `
+            <tr>
+                <td>${c.firstName} ${c.lastName}</td>
+                <td>${c.electionSymbol}</td>
+                <td>${c.votes}</td>
+                <td><button onclick="openVoteForm(${c.id})">Vote</button></td>
+            </tr>`;
+        });
+
+        html += "</table>";
+
+        document.getElementById("data").innerHTML = html;
+    });
+}
+
+/* OPEN VOTE FORM */
+function openVoteForm(candidateId) {
+
+    let selected = candidatesList.find(c => c.id === candidateId);
+
+    let formHtml = `
+        <div class="formBox">
+            <h3>🗳 Vote Now</h3>
+
+            <p><b>Election:</b> Student President Election</p>
+            <p>Please fill your details carefully. Only ONE vote allowed per student.</p>
+
+            <input type="text" id="name" placeholder="Enter Name">
+            <input type="text" id="uid" placeholder="University ID">
+
+            <hr>
+
+            <p><b>Selected Candidate:</b> ${selected.firstName} ${selected.lastName}</p>
+            <p><b>Election Symbol:</b> ${selected.electionSymbol}</p>
+
+            <button onclick="submitVote(${candidateId})">
+                Submit Vote
+            </button>
+        </div>
+    `;
+
+    document.getElementById("formArea").innerHTML = formHtml;
+}
+
+/* SUBMIT VOTE */
+function submitVote(candidateId) {
+
+    let name = document.getElementById("name").value;
+    let uid = document.getElementById("uid").value;
+
+    if(!name || !uid) {
+        alert("❌ Please fill all fields!");
+        return;
+    }
+
+    fetch("/candidates/vote", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/x-www-form-urlencoded"
+        },
+        body: `name=${name}&universityId=${uid}&candidateId=${candidateId}`
+    })
+    .then(res => res.text())
+    .then(msg => {
+        alert("✅ " + msg);
+
+        document.getElementById("formArea").innerHTML = "";
+
+        loadCandidates();
+    });
+}
+
+/* BACK BUTTON */
+function goHome() {
+    document.getElementById("formArea").innerHTML = "";
+}
+
+/* AUTO LOAD */
+window.onload = loadCandidates;
+
+</script>
+
+</head>
+
+<body>
+
+<h1>🗳 Student President Election</h1>
+
+<div class="container">
+
+    <!-- CONTENT BOX -->
+    <div class="infoBox">
+        <h3>Welcome to Secure Online Voting System</h3>
+        <p>This platform is used for conducting the <b>Student President Election</b>.</p>
+        <p>✔ One student = One vote</p>
+        <p>✔ Voting is confidential and secure</p>
+        <p>✔ Please verify candidate before voting</p>
+    </div>
+
+    <!-- FORM AREA -->
+    <div id="formArea"></div>
+
+    <!-- TABLE -->
+    <div id="data"></div>
+
+    <!-- BACK BUTTON AT BOTTOM -->
+    <div class="bottomBtn">
+        <button onclick="goHome()">⬅ Back</button>
+    </div>
+
+</div>
+
+</body>
+</html>
